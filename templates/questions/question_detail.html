@@ -1,0 +1,294 @@
+{% extends 'base.html' %}
+{% load humanize %}
+
+{% block title %}{{ question.title }} - StackOverflow Clone{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-lg-12">
+        <!-- Question -->
+        <div class="question-detail">
+            <div class="question-header">
+                <h1 class="question-title">{{ question.title }}</h1>
+                <div class="question-meta-info">
+                    <span><i class="bi bi-clock me-1"></i>Asked {{ question.created_at|naturaltime }}</span>
+                    <span><i class="bi bi-eye me-1"></i>Viewed {{ question.views }} times</span>
+                </div>
+            </div>
+            
+            <div class="post-container">
+                <!-- Vote Controls -->
+                <div class="vote-controls">
+                    <button class="vote-btn upvote {% if user_question_vote == 1 %}active{% endif %}" 
+                            data-vote-type="1" data-question-id="{{ question.id }}"
+                            {% if not user.is_authenticated %}disabled title="Login to vote"{% endif %}>
+                        <i class="bi bi-caret-up-fill"></i>
+                    </button>
+                    <span class="vote-count" id="question-votes-{{ question.id }}">{{ question.vote_count }}</span>
+                    <button class="vote-btn downvote {% if user_question_vote == -1 %}active{% endif %}"
+                            data-vote-type="-1" data-question-id="{{ question.id }}"
+                            {% if not user.is_authenticated %}disabled title="Login to vote"{% endif %}>
+                        <i class="bi bi-caret-down-fill"></i>
+                    </button>
+                </div>
+                
+                <!-- Question Body -->
+                <div class="post-body">
+                    <div class="post-content">
+                        {{ question.body|linebreaks }}
+                    </div>
+                    
+                    <div class="post-tags">
+                        {% for tag in question.tags.all %}
+                            <a href="{% url 'questions:tag_questions' tag.name %}" class="tag">{{ tag.name }}</a>
+                        {% endfor %}
+                    </div>
+                    
+                    <div class="post-footer">
+                        <div class="post-actions">
+                            {% if user == question.author %}
+                                <a href="{% url 'questions:edit' question.pk %}" class="action-link">Edit</a>
+                                <a href="{% url 'questions:delete' question.pk %}" class="action-link text-danger">Delete</a>
+                            {% endif %}
+                        </div>
+                        
+                        <div class="post-author-card">
+                            <span class="asked-label">asked {{ question.created_at|naturaltime }}</span>
+                            <div class="author-info">
+                                <a href="{% url 'accounts:profile' question.author.username %}" class="author-name">
+                                    {{ question.author.username }}
+                                </a>
+                                <span class="author-rep">{{ question.author.profile.reputation }}</span>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Comments -->
+                    <div class="comments-section">
+                        {% for comment in question.comments.all %}
+                            <div class="comment">
+                                <span class="comment-body">{{ comment.body }}</span>
+                                <span class="comment-meta">
+                                    – <a href="{% url 'accounts:profile' comment.author.username %}">{{ comment.author.username }}</a>
+                                    <span class="text-muted">{{ comment.created_at|naturaltime }}</span>
+                                </span>
+                            </div>
+                        {% endfor %}
+                        
+                        {% if user.is_authenticated %}
+                            <button class="add-comment-btn" data-question-id="{{ question.id }}">
+                                Add a comment
+                            </button>
+                            <div class="comment-form" id="comment-form-q-{{ question.id }}" style="display: none;">
+                                <textarea class="form-control" rows="2" placeholder="Write a comment..."></textarea>
+                                <button class="btn btn-sm btn-primary mt-2 submit-comment" 
+                                        data-question-id="{{ question.id }}">Post Comment</button>
+                            </div>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Answers Section -->
+        <div class="answers-section">
+            <h3 class="section-title">
+                {{ answers|length }} Answer{% if answers|length != 1 %}s{% endif %}
+            </h3>
+            
+            {% for answer in answers %}
+                <div class="answer-container {% if answer.is_accepted %}accepted{% endif %}" id="answer-{{ answer.id }}">
+                    <div class="post-container">
+                        <!-- Vote Controls -->
+                        <div class="vote-controls">
+                            <button class="vote-btn upvote"
+                                    data-vote-type="1" data-answer-id="{{ answer.id }}"
+                                    {% if not user.is_authenticated %}disabled title="Login to vote"{% endif %}>
+                                <i class="bi bi-caret-up-fill"></i>
+                            </button>
+                            <span class="vote-count" id="answer-votes-{{ answer.id }}">{{ answer.vote_count }}</span>
+                            <button class="vote-btn downvote"
+                                    data-vote-type="-1" data-answer-id="{{ answer.id }}"
+                                    {% if not user.is_authenticated %}disabled title="Login to vote"{% endif %}>
+                                <i class="bi bi-caret-down-fill"></i>
+                            </button>
+                            
+                            {% if answer.is_accepted %}
+                                <div class="accepted-badge" title="Accepted answer">
+                                    <i class="bi bi-check-circle-fill"></i>
+                                </div>
+                            {% elif user == question.author %}
+                                <a href="{% url 'questions:accept_answer' question.pk answer.pk %}" 
+                                   class="accept-btn" title="Accept this answer">
+                                    <i class="bi bi-check-circle"></i>
+                                </a>
+                            {% endif %}
+                        </div>
+                        
+                        <!-- Answer Body -->
+                        <div class="post-body">
+                            <div class="post-content">
+                                {{ answer.body|linebreaks }}
+                            </div>
+                            
+                            <div class="post-footer">
+                                <div class="post-actions">
+                                    <!-- Add edit/delete for answer author -->
+                                </div>
+                                
+                                <div class="post-author-card answer-author">
+                                    <span class="asked-label">answered {{ answer.created_at|naturaltime }}</span>
+                                    <div class="author-info">
+                                        <a href="{% url 'accounts:profile' answer.author.username %}" class="author-name">
+                                            {{ answer.author.username }}
+                                        </a>
+                                        <span class="author-rep">{{ answer.author.profile.reputation }}</span>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <!-- Comments -->
+                            <div class="comments-section">
+                                {% for comment in answer.comments.all %}
+                                    <div class="comment">
+                                        <span class="comment-body">{{ comment.body }}</span>
+                                        <span class="comment-meta">
+                                            – <a href="{% url 'accounts:profile' comment.author.username %}">{{ comment.author.username }}</a>
+                                            <span class="text-muted">{{ comment.created_at|naturaltime }}</span>
+                                        </span>
+                                    </div>
+                                {% endfor %}
+                                
+                                {% if user.is_authenticated %}
+                                    <button class="add-comment-btn" data-answer-id="{{ answer.id }}">
+                                        Add a comment
+                                    </button>
+                                    <div class="comment-form" id="comment-form-a-{{ answer.id }}" style="display: none;">
+                                        <textarea class="form-control" rows="2" placeholder="Write a comment..."></textarea>
+                                        <button class="btn btn-sm btn-primary mt-2 submit-comment"
+                                                data-answer-id="{{ answer.id }}">Post Comment</button>
+                                    </div>
+                                {% endif %}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            {% endfor %}
+        </div>
+        
+        <!-- Answer Form -->
+        <div class="answer-form-section">
+            <h3 class="section-title">Your Answer</h3>
+            
+            {% if user.is_authenticated %}
+                <form method="post" action="{% url 'questions:add_answer' question.pk %}">
+                    {% csrf_token %}
+                    {{ answer_form.body }}
+                    <button type="submit" class="btn btn-primary mt-3">
+                        <i class="bi bi-send me-2"></i>Post Your Answer
+                    </button>
+                </form>
+            {% else %}
+                <div class="login-prompt">
+                    <p>
+                        <a href="{% url 'accounts:login' %}?next={{ request.path }}">Log in</a> or 
+                        <a href="{% url 'accounts:register' %}">sign up</a> to answer this question.
+                    </p>
+                </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    // CSRF Token
+    const csrfToken = '{{ csrf_token }}';
+    
+    // Vote functionality
+    document.querySelectorAll('.vote-btn').forEach(btn => {
+        btn.addEventListener('click', function() {
+            if (this.disabled) return;
+            
+            const voteType = this.dataset.voteType;
+            const questionId = this.dataset.questionId;
+            const answerId = this.dataset.answerId;
+            
+            const formData = new FormData();
+            formData.append('vote_type', voteType);
+            formData.append('csrfmiddlewaretoken', csrfToken);
+            
+            if (questionId) formData.append('question_id', questionId);
+            if (answerId) formData.append('answer_id', answerId);
+            
+            fetch('{% url "questions:vote" %}', {
+                method: 'POST',
+                body: formData
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.error) {
+                    alert(data.error);
+                    return;
+                }
+                
+                // Update vote count
+                const countEl = questionId ? 
+                    document.getElementById(`question-votes-${questionId}`) :
+                    document.getElementById(`answer-votes-${answerId}`);
+                countEl.textContent = data.vote_count;
+                
+                // Update button states
+                const container = this.parentElement;
+                container.querySelectorAll('.vote-btn').forEach(b => b.classList.remove('active'));
+                if (data.user_vote !== 0) {
+                    this.classList.add('active');
+                }
+            });
+        });
+    });
+    
+    // Comment toggle
+    document.querySelectorAll('.add-comment-btn').forEach(btn => {
+        btn.addEventListener('click', function() {
+            const questionId = this.dataset.questionId;
+            const answerId = this.dataset.answerId;
+            const formId = questionId ? `comment-form-q-${questionId}` : `comment-form-a-${answerId}`;
+            const form = document.getElementById(formId);
+            form.style.display = form.style.display === 'none' ? 'block' : 'none';
+        });
+    });
+    
+    // Submit comment
+    document.querySelectorAll('.submit-comment').forEach(btn => {
+        btn.addEventListener('click', function() {
+            const questionId = this.dataset.questionId;
+            const answerId = this.dataset.answerId;
+            const formId = questionId ? `comment-form-q-${questionId}` : `comment-form-a-${answerId}`;
+            const textarea = document.querySelector(`#${formId} textarea`);
+            
+            const formData = new FormData();
+            formData.append('body', textarea.value);
+            formData.append('csrfmiddlewaretoken', csrfToken);
+            
+            if (questionId) formData.append('question_id', questionId);
+            if (answerId) formData.append('answer_id', answerId);
+            
+            fetch('{% url "questions:add_comment" %}', {
+                method: 'POST',
+                body: formData
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.error) {
+                    alert(data.error);
+                    return;
+                }
+                location.reload();
+            });
+        });
+    });
+</script>
+{% endblock %}
+

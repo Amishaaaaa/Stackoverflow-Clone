@@ -1,0 +1,89 @@
+{% extends 'base.html' %}
+
+{% block title %}Edit Profile - StackOverflow Clone{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-lg-8">
+        <div class="form-container">
+            <h2 class="form-title">
+                <i class="bi bi-person-gear me-2"></i>Edit Your Profile
+            </h2>
+            
+            <form method="post" enctype="multipart/form-data">
+                {% csrf_token %}
+                
+                <div class="row">
+                    <div class="col-md-6">
+                        <h5 class="section-subtitle">Account Information</h5>
+                        
+                        <div class="mb-3">
+                            <label for="id_username" class="form-label">Username</label>
+                            {{ user_form.username }}
+                            {% if user_form.username.errors %}
+                                <div class="invalid-feedback d-block">{{ user_form.username.errors.0 }}</div>
+                            {% endif %}
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label for="id_email" class="form-label">Email</label>
+                            {{ user_form.email }}
+                            {% if user_form.email.errors %}
+                                <div class="invalid-feedback d-block">{{ user_form.email.errors.0 }}</div>
+                            {% endif %}
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label for="id_first_name" class="form-label">First Name</label>
+                            {{ user_form.first_name }}
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label for="id_last_name" class="form-label">Last Name</label>
+                            {{ user_form.last_name }}
+                        </div>
+                    </div>
+                    
+                    <div class="col-md-6">
+                        <h5 class="section-subtitle">Profile Details</h5>
+                        
+                        <div class="mb-3">
+                            <label for="id_bio" class="form-label">Bio</label>
+                            {{ profile_form.bio }}
+                            {% if profile_form.bio.errors %}
+                                <div class="invalid-feedback d-block">{{ profile_form.bio.errors.0 }}</div>
+                            {% endif %}
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label for="id_location" class="form-label">Location</label>
+                            {{ profile_form.location }}
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label for="id_website" class="form-label">Website</label>
+                            {{ profile_form.website }}
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label for="id_avatar" class="form-label">Profile Picture</label>
+                            {{ profile_form.avatar }}
+                            {% if user.profile.avatar %}
+                                <small class="text-muted d-block mt-1">Current: {{ user.profile.avatar.name }}</small>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="form-actions mt-4">
+                    <button type="submit" class="btn btn-primary btn-lg">
+                        <i class="bi bi-check-circle me-2"></i>Save Changes
+                    </button>
+                    <a href="{% url 'accounts:profile' user.username %}" class="btn btn-outline-secondary btn-lg">Cancel</a>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}
+

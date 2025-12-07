@@ -1,0 +1,78 @@
+{% extends 'base.html' %}
+
+{% block title %}{% if object %}Edit Question{% else %}Ask a Question{% endif %} - StackOverflow Clone{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-lg-10">
+        <div class="form-container">
+            <h2 class="form-title">
+                {% if object %}
+                    <i class="bi bi-pencil me-2"></i>Edit Your Question
+                {% else %}
+                    <i class="bi bi-question-circle me-2"></i>Ask a Public Question
+                {% endif %}
+            </h2>
+            
+            <div class="tips-card">
+                <h5><i class="bi bi-lightbulb me-2"></i>Tips for a good question</h5>
+                <ul>
+                    <li>Summarize your problem in a one-line title</li>
+                    <li>Describe your problem in more detail</li>
+                    <li>Describe what you've tried and what you expected</li>
+                    <li>Add tags to help others find your question</li>
+                </ul>
+            </div>
+            
+            <form method="post" class="question-form">
+                {% csrf_token %}
+                
+                <div class="mb-4">
+                    <label for="id_title" class="form-label">
+                        <strong>Title</strong>
+                        <small class="text-muted">Be specific and imagine you're asking a question to another person</small>
+                    </label>
+                    {{ form.title }}
+                    {% if form.title.errors %}
+                        <div class="invalid-feedback d-block">{{ form.title.errors.0 }}</div>
+                    {% endif %}
+                </div>
+                
+                <div class="mb-4">
+                    <label for="id_body" class="form-label">
+                        <strong>Body</strong>
+                        <small class="text-muted">Include all the information someone would need to answer your question</small>
+                    </label>
+                    {{ form.body }}
+                    {% if form.body.errors %}
+                        <div class="invalid-feedback d-block">{{ form.body.errors.0 }}</div>
+                    {% endif %}
+                </div>
+                
+                <div class="mb-4">
+                    <label for="id_tags_input" class="form-label">
+                        <strong>Tags</strong>
+                        <small class="text-muted">Add up to 5 tags to describe what your question is about</small>
+                    </label>
+                    {{ form.tags_input }}
+                    {% if form.tags_input.errors %}
+                        <div class="invalid-feedback d-block">{{ form.tags_input.errors.0 }}</div>
+                    {% endif %}
+                </div>
+                
+                <div class="form-actions">
+                    <button type="submit" class="btn btn-primary btn-lg">
+                        {% if object %}
+                            <i class="bi bi-check-circle me-2"></i>Update Question
+                        {% else %}
+                            <i class="bi bi-send me-2"></i>Post Your Question
+                        {% endif %}
+                    </button>
+                    <a href="{% url 'questions:home' %}" class="btn btn-outline-secondary btn-lg">Cancel</a>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
